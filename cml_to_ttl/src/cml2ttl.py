@@ -1,22 +1,15 @@
 """CML -> OWL artifact (Turtle), from the JSON exported by the official parser.
 
-    cm generate -i insurance.cml -g generic -t cm-probe/export-json.ftl -o output_cml/json -f insurance.json
-    python src/cml2ttl.py output_cml/json/insurance.json -o insurance.ttl
-
-Conversion only: just rdflib and iri.py are needed. Logical consistency is checked
-with reasoner/reason.py.
-
-Requires Java.
+Library only: build(j) turns the JSON into an rdflib graph. The command line entry
+point is main_cml_to_ttl.py (CML -> JSON -> TTL). Only rdflib and iri.py are needed
+here. Logical consistency is checked with reasoner/reason.py.
 
 The JSON is the only input; IRIs come from iri.mint; nothing is guessed.
 Anything that cannot be converted is REPORTED (warnings), never silently dropped;
 whatever makes the artifact inconsistent is an ERROR.
 No line number: the generator does not expose them (ddd:sourceLine absent).
 """
-import argparse
-import json
 import os
-import sys
 from collections import Counter, defaultdict
 
 from rdflib import Graph, Literal, RDF, URIRef
@@ -193,22 +186,3 @@ def print_report(g, rep, path):
     for w in rep["warnings"]:
         print("  WARNING:", w)
 
-
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("json")
-    ap.add_argument("-o", "--out", required=True)
-    a = ap.parse_args()
-    try:
-        g, rep = build(json.load(open(a.json, encoding="utf-8")))
-    except (BuildError, KeyError, ValueError) as e:
-        print("ERROR:", f"missing or invalid field in the JSON: {e}" if isinstance(e, KeyError) else e,
-              file=sys.stderr)
-        return 1
-    g.serialize(a.out, format="turtle")
-    print_report(g, rep, a.out)
-    return 0
-
-
-if __name__ == "__main__":
-    sys.exit(main())
