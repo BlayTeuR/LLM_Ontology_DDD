@@ -32,10 +32,10 @@ def short(term):
     return "/".join(text.rstrip("/").split("/")[-3:]) if isinstance(term, URIRef) else text
 
 
-def violations(report):
-    """List of (focus node, message) for each violation of the report graph."""
+def results(report, severity):
+    """List of (focus node, message) for each result of this severity in the report graph."""
     found = []
-    for result in report.subjects(SH.resultSeverity, SH.Violation):
+    for result in report.subjects(SH.resultSeverity, severity):
         focus = report.value(result, SH.focusNode)
         message = report.value(result, SH.resultMessage)
         found.append((short(focus), str(message)))
@@ -64,16 +64,19 @@ def main():
     note = (f" | KG view: {dropped} triples of the replaced source(s) dropped ({', '.join(sorted(replaced)) or 'none'})"
             if args.existing else "")
 
-    conforms, report, _ = validate(data, shacl_graph=shapes, ont_graph=tbox, inference="none")
+    # allow_warnings: a sh:Warning result is printed but does not make the artifact NON-CONFORMING
+    conforms, report, _ = validate(data, shacl_graph=shapes, ont_graph=tbox, inference="none",
+                                   allow_warnings=True)
     if conforms:
         print(f"CONFORMS | triples: {len(data)}{note}")
-        sys.exit(0)
-
-    found = violations(report)
-    print(f"NON-CONFORMING | {len(found)} violation(s){note}")
-    for focus, message in found:
-        print(f"  - {focus}: {message}")
-    sys.exit(1)
+    else:
+        found = results(report, SH.Violation)
+        print(f"NON-CONFORMING | {len(found)} violation(s){note}")
+        for focus, message in found:
+            print(f"  - {focus}: {message}")
+    for focus, message in results(report, SH.Warning):
+        print(f"  - WARNING {focus}: {message}")
+    sys.exit(0 if conforms else 1)
 
 
 if __name__ == "__main__":

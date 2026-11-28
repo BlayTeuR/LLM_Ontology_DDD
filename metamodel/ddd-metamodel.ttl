@@ -142,7 +142,7 @@ ddd:DownstreamRole a owl:Class ;
         owl:unionOf ( ddd:AnticorruptionLayer ddd:Conformist ) ] ;
     rdfs:subClassOf ddd:RelationshipRole ;
     rdfs:label "Downstream Role" ;
-    rdfs:comment "Abstract class: role carried by the downstream context (covering axiom over ACL and Conformist). Kapferer allows 0..1 downstream role, but CML accepts several ([D,ACL,CF] is valid), so the upper bound is not encoded." .
+    rdfs:comment "Abstract class: role carried by the downstream context (covering axiom over ACL and Conformist). Kapferer allows 0..1 downstream role. The CML command line parser accepts [D,ACL,CF], although the Context Mapper semantics forbid it: the rule is checked in SHACL (shapes.ttl), not encoded in OWL." .
 
 ddd:PublishedLanguage a owl:Class ;
     rdfs:subClassOf ddd:UpstreamRole ;

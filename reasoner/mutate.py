@@ -78,6 +78,43 @@ def aggregate_as_upstream(g):
 def relationship_without_upstream(g):
     g.remove((sorted(g.subjects(D.upstream, None))[0], D.upstream, None))
 
+
+def add_role(g, relationship, prop, cls, suffix):
+    role = URIRef(f"{relationship}/mutation-{suffix}")       # never the IRI of an existing role
+    g.add((role, RDF.type, cls))
+    g.add((relationship, prop, role))
+
+
+def downstream_acl_and_conformist(g):
+    relationship = first(g, D.GenericUpstreamDownstreamRelationship)
+    add_role(g, relationship, D.hasDownstreamRole, D.AnticorruptionLayer, "ACL")
+    add_role(g, relationship, D.hasDownstreamRole, D.Conformist, "CF")
+
+
+def customer_supplier_with_conformist(g):
+    add_role(g, first(g, D.CustomerSupplierRelationship), D.hasDownstreamRole, D.Conformist, "CF")
+
+
+def customer_supplier_with_open_host_service(g):
+    add_role(g, first(g, D.CustomerSupplierRelationship), D.hasUpstreamRole, D.OpenHostService, "OHS")
+
+
+def customer_supplier_with_acl(g):
+    add_role(g, first(g, D.CustomerSupplierRelationship), D.hasDownstreamRole, D.AnticorruptionLayer, "ACL")
+
+
+def partnership_with_roles(g):
+    relationship = first(g, D.Partnership)
+    add_role(g, relationship, D.hasUpstreamRole, D.OpenHostService, "OHS")
+    add_role(g, relationship, D.hasDownstreamRole, D.Conformist, "CF")
+
+
+def organizational_map_with_context(g):
+    context_map = first(g, D.ContextMap)
+    g.remove((context_map, D.contextMapType, None))
+    g.add((context_map, D.contextMapType, Literal("ORGANIZATIONAL")))
+
+
 # (file name, description, mutation function, expected HermiT code, expected SHACL code)
 CASES = [
     ("00_baseline", "no mutation (control)", None, 0, 0),
@@ -92,7 +129,19 @@ CASES = [
     ("09_owner_not_team", "an Aggregate is owned by a BoundedContext", aggregate_owned_by_context, 1, 1),
     ("10_aggregate_upstream", "an Aggregate is the upstream of a relationship", aggregate_as_upstream, 1, 1),
     ("11_no_upstream", "a relationship has no upstream context", relationship_without_upstream, 0, 1),
+    ("12_acl_and_cf", "a downstream context is both ACL and CF", downstream_acl_and_conformist, 0, 1),
+    ("13_cs_conformist", "a Customer/Supplier has a CF role", customer_supplier_with_conformist, 0, 1),
+    ("14_cs_ohs", "a Customer/Supplier has an OHS role", customer_supplier_with_open_host_service, 0, 1),
+    ("15_cs_acl", "a Customer/Supplier has an ACL role (warning only)", customer_supplier_with_acl, 0, 0),
+    ("16_partnership_role", "a Partnership has an upstream and a downstream role", partnership_with_roles, 1, 1),
+    ("17_organizational_map", "an ORGANIZATIONAL map shows contexts", organizational_map_with_context, 0, 1),
 ]
+
+# Text the SHACL output must also contain: the exit code alone cannot tell which rule answered.
+SHACL_MESSAGES = {
+    "15_cs_acl": ["WARNING", "ACL in a Customer/Supplier relationship is unusual"],
+    "16_partnership_role": ["has no OHS or PL role", "has no ACL or CF role"],
+}
 
 HERMIT_VERDICT = {0: "COHERENT", 1: "INCOHERENT"}
 SHACL_VERDICT = {0: "CONFORMS", 1: "NON-CONFORMING"}
@@ -114,11 +163,14 @@ def main():
         g.serialize(destination=path, format="turtle")
 
         hermit, shacl = run(REASON, path), run(SHACL, path)
-        ok = (hermit.returncode, shacl.returncode) == (want_hermit, want_shacl)
+        missing = [text for text in SHACL_MESSAGES.get(name, []) if text not in shacl.stdout]
+        ok = (hermit.returncode, shacl.returncode) == (want_hermit, want_shacl) and not missing
         failures += not ok
         print(f"[{'OK' if ok else 'MISMATCH'}] {name:22} "
               f"HermiT={HERMIT_VERDICT.get(hermit.returncode, 'ERROR'):10} "
               f"SHACL={SHACL_VERDICT.get(shacl.returncode, 'ERROR'):15} {description}")
+        for text in missing:
+            print(f"    missing in the SHACL output: {text}")
         for result in (hermit, shacl):
             if result.returncode not in (0, 1):
                 print(result.stderr)

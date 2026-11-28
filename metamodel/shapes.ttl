@@ -157,3 +157,61 @@ ddd:AggregateOwnerShape a sh:NodeShape ;
         sh:path ddd:ownedBy ; sh:maxCount 1 ; sh:class ddd:Team ;
         sh:message "owner must point to a known Team (at most one)."
     ] .
+
+# --- Context Mapping rules --------------------------------------------------------
+# Source: Context Mapper "Language Semantics" (https://contextmapper.org/docs/language-model/).
+# `cm validate` (CLI 6.12.0) did not report the violations we tested, so they are checked here.
+# A role is a node typed by its role class, hence the qualified counts.
+
+# A downstream context conforms (CF) or protects itself (ACL), never both.
+ddd:ProtectOrConformShape a sh:NodeShape ;
+    sh:targetClass ddd:UpstreamDownstreamRelationship ;
+    sh:not [ sh:and (
+        [ sh:property [ sh:path ddd:hasDownstreamRole ;
+                        sh:qualifiedValueShape [ sh:class ddd:AnticorruptionLayer ] ; sh:qualifiedMinCount 1 ] ]
+        [ sh:property [ sh:path ddd:hasDownstreamRole ;
+                        sh:qualifiedValueShape [ sh:class ddd:Conformist ] ; sh:qualifiedMinCount 1 ] ]
+    ) ] ;
+    sh:message "ACL and CF cannot be combined: the downstream context either conforms or protects itself." .
+
+# Customer/Supplier: no Conformist, no Open Host Service; ACL is unusual (warning only).
+ddd:CustomerSupplierShape a sh:NodeShape ;
+    sh:targetClass ddd:CustomerSupplierRelationship ;
+    sh:property [
+        sh:path ddd:hasDownstreamRole ;
+        sh:qualifiedValueShape [ sh:class ddd:Conformist ] ; sh:qualifiedMaxCount 0 ;
+        sh:message "CF is not allowed in a Customer/Supplier relationship (a customer can influence its supplier)."
+    ] ;
+    sh:property [
+        sh:path ddd:hasUpstreamRole ;
+        sh:qualifiedValueShape [ sh:class ddd:OpenHostService ] ; sh:qualifiedMaxCount 0 ;
+        sh:message "OHS is not allowed in a Customer/Supplier relationship (one API for all vs customer-specific needs)."
+    ] ;
+    sh:property [
+        sh:path ddd:hasDownstreamRole ;
+        sh:qualifiedValueShape [ sh:class ddd:AnticorruptionLayer ] ; sh:qualifiedMaxCount 0 ;
+        sh:severity sh:Warning ;
+        sh:message "ACL in a Customer/Supplier relationship is unusual: check that this is intended."
+    ] .
+
+# Partnership and Shared Kernel have no direction, hence no roles.
+ddd:SymmetricNoRoleShape a sh:NodeShape ;
+    sh:targetClass ddd:SymmetricRelationship ;
+    sh:property [
+        sh:path ddd:hasUpstreamRole ; sh:maxCount 0 ;
+        sh:message "A symmetric relationship (Partnership, Shared Kernel) has no OHS or PL role."
+    ] ;
+    sh:property [
+        sh:path ddd:hasDownstreamRole ; sh:maxCount 0 ;
+        sh:message "A symmetric relationship (Partnership, Shared Kernel) has no ACL or CF role."
+    ] .
+
+# An ORGANIZATIONAL map contains teams only: it cannot show a Bounded Context.
+ddd:OrganizationalMapShape a sh:NodeShape ;
+    sh:targetClass ddd:ContextMap ;
+    sh:or (
+        [ sh:not [ sh:property [ sh:path ddd:contextMapType ; sh:hasValue "ORGANIZATIONAL" ] ] ]
+        [ sh:property [ sh:path ddd:showsRelevantContext ; sh:maxCount 0 ] ]
+    ) ;
+    sh:message "An ORGANIZATIONAL context map may only contain teams (BoundedContext of type TEAM)." .
+

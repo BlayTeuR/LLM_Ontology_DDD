@@ -18,3 +18,5 @@ venv/
 
 semantic_check/runs/
 neo4j_knowledge_graph/semantic_check/runs/
+
+docs

@@ -1,0 +1,87 @@
+// Goal: declarations that are NOT converted still count when a reference is resolved. Without them, each of
+// the first six references of Order would silently become a false link to the Catalog context.
+// "item" is the control: a name declared once in the file is linked, even from another context.
+// EXPECT: BoundedContext=2 Team=1 Aggregate=2 RootEntity=2 Entity=5 Attribute=7 refersTo=1 Domain=1 CoreDomain=1
+// EXPECT-REF: bc/Sales/Orders/Order/shipped -> none
+// EXPECT-REF: bc/Sales/Orders/Order/reservation -> none
+// EXPECT-REF: bc/Sales/Orders/Order/parcel -> none
+// EXPECT-REF: bc/Sales/Orders/Order/contract -> none
+// EXPECT-REF: bc/Sales/Orders/Order/lead -> none
+// EXPECT-REF: bc/Sales/Orders/Order/notice -> none
+// EXPECT-REF: bc/Sales/Orders/Order/item -> bc/Catalog/Items/Item
+// EXPECT-WARNING: target 'Shipped' is Sales/Shipped, which is not converted
+// EXPECT-WARNING: target 'Reserve' is Sales/Reserve, which is not converted
+// EXPECT-WARNING: target 'Parcel' is Sales/Parcel, which is not converted
+// EXPECT-WARNING: target 'Contract' is ambiguous (declared in Catalog/Items, Contracts)
+// EXPECT-WARNING: target 'Lead' is ambiguous (declared in Catalog/Items, SalesTeam/Prospects)
+// EXPECT-WARNING: target 'Notice' is Sales/Notice, which is not converted
+
+BoundedContext Sales {
+	Application {
+		Command Reserve {
+			String label
+		}
+		Event Shipped {
+			String label
+		}
+		Event Notice {
+			String label
+		}
+	}
+
+	Module Delivery {
+		Entity Parcel {
+			String label
+		}
+	}
+
+	Aggregate Orders {
+		Entity Order {
+			aggregateRoot
+			- Shipped shipped
+			- Reserve reservation
+			- Parcel parcel
+			- Contract contract
+			- Lead lead
+			- Notice notice
+			- Item item
+		}
+	}
+}
+
+BoundedContext SalesTeam {
+	type = TEAM
+
+	Aggregate Prospects {
+		Entity Lead {
+			aggregateRoot
+		}
+	}
+}
+
+BoundedContext Catalog {
+	Aggregate Items {
+		Entity Item {
+			aggregateRoot
+		}
+		Entity Shipped {
+		}
+		Entity Reserve {
+		}
+		Entity Parcel {
+		}
+		Entity Contract {
+		}
+		Entity Lead {
+		}
+	}
+}
+
+Domain Retail {
+	Subdomain Contracts {
+		type = CORE_DOMAIN
+		Entity Contract {
+			String label
+		}
+	}
+}

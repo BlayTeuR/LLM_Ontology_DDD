@@ -1,0 +1,19 @@
+// Goal (NEGATIVE): a relationship between teams (ORGANIZATIONAL map) is not supported. Without the refusal, the
+// relationship would point to Bounded Contexts that do not exist.
+// EXPECT: ERROR relationships between teams
+
+ContextMap TeamMap {
+	type = ORGANIZATIONAL
+	contains SalesTeam
+	contains StockTeam
+
+	SalesTeam [D]<-[U] StockTeam
+}
+
+BoundedContext SalesTeam {
+	type = TEAM
+}
+
+BoundedContext StockTeam {
+	type = TEAM
+}

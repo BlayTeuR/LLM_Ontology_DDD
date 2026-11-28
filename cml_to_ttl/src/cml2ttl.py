@@ -32,12 +32,26 @@ class BuildError(Exception):
     pass
 
 
+def resolve(name, bc, agg, declared):
+    """Scoping rule for a reference written by its simple name: the declaration of the same
+    aggregate, else of the same context, else the only one of the file.
+    Return (declaration or None, candidates of the first non-empty scope)."""
+    found = declared.get(name, [])
+    for scope in ([d for d in found if d[:2] == (bc, agg)],
+                  [d for d in found if d[0] == bc],
+                  found):
+        if scope:
+            return (scope[0] if len(scope) == 1 else None), scope
+    return None, []
+
+
 def build(j):
     g = Graph()
     g.bind("ddd", D)
     src, seen = os.path.basename(j["file"].replace("\\", "/")), {}
     rep = {"counts": Counter(), "warnings": []}
-    terms, aggs = {}, {}          # (bc, agg, object) -> IRI ; (bc, agg) -> IRI
+    aggs = {}                     # (bc, agg) -> IRI
+    declared = defaultdict(list)  # object name -> [(bc, agg, term IRI or None if not converted)]
     refs = []                     # references to resolve once all terms are created
     team_names = {b["name"] for b in j["bounded_contexts"] if b["type"] == "TEAM"}
 
@@ -57,6 +71,8 @@ def build(j):
     if j["imports"]:
         rep["warnings"].append(f"{len(j['imports'])} import(s) NOT followed (export each file "
                                f"separately): {', '.join(j['imports'])}")
+    for item in j["not_converted"]:
+        rep["warnings"].append(f"{item['where']}: {item['what']} -> not converted")
 
     for d in j["domains"]:
         du = node(iri.mint("domain", d["name"]), D.Domain, d["name"])
@@ -65,10 +81,17 @@ def build(j):
                 rep["warnings"].append(f"subdomain {s['name']}: unknown type '{s['type']}' -> Subdomain")
             g.add((du, D.hasSubdomain,
                    node(iri.mint("subdomain", s["name"]), SUBDOMAIN.get(s["type"], D.Subdomain), s["name"])))
+            for name in s["entities"]:    # not converted, but it counts for the scoping rule
+                declared[name].append((None, s["name"], None))
 
     for bc in j["bounded_contexts"]:
+        for name in bc["loose_objects"]:  # outside any aggregate: not converted, but it counts too
+            declared[name].append((bc["name"], None, None))
         if bc["type"] == "TEAM":      # a team is an organizational unit, not a model context
             node(iri.mint("team", bc["name"]), D.Team, bc["name"])
+            for a in bc["aggregates"]:    # ignored below, but its objects count for the scoping rule
+                for o in a["objects"]:
+                    declared[o["name"]].append((bc["name"], a["name"], None))
             lost = [label for label, value in (("aggregates", bc["aggregates"]), ("implements", bc["implements"]),
                                                ("responsibilities", bc["responsibilities"]),
                                                ("domainVisionStatement", bc["domain_vision_statement"]),
@@ -101,6 +124,7 @@ def build(j):
                 g.add((au, D.responsibility, Literal(x)))
             for o in a["objects"]:
                 if o["kind"] == "other":
+                    declared[o["name"]].append((bn, a["name"], None))
                     rep["warnings"].append(f"{bn}/{a['name']}/{o['name']}: Enum, Trait, DTO or other "
                                            f"object with no V0 equivalent -> ignored")
                     continue
@@ -110,31 +134,39 @@ def build(j):
                     cls, link = (D.RootEntity if o["root"] else D.Entity), D.containsEntity
                 else:
                     cls, link = TERM[o["kind"]]
-                ou = terms[(bn, a["name"], o["name"])] = node(
-                    iri.mint("bc", bn, a["name"], o["name"]), cls, o["name"])
+                ou = node(iri.mint("bc", bn, a["name"], o["name"]), cls, o["name"])
+                declared[o["name"]].append((bn, a["name"], ou))
                 g.add((au, link, ou))
                 for m in o["attributes"] + o["references"]:
                     mu = node(iri.mint("bc", bn, a["name"], o["name"], m["name"]), D.Attribute, m["name"])
                     g.add((ou, D.hasAttribute, mu))
                     g.add((mu, D.attributeType, Literal(m.get("type") or m["target"])))
                     if "target" in m:
-                        refs.append((mu, m, f"{bn}/{a['name']}/{o['name']}.{m['name']}"))
+                        refs.append((mu, m["target"], bn, a["name"],
+                                     f"{bn}/{a['name']}/{o['name']}.{m['name']}"))
 
-    by_name = defaultdict(list)
-    for (_, _, on), ou in terms.items():
-        by_name[on].append(ou)
-    for mu, m, where in refs:
-        if m["target_bc"] and m["target_aggregate"]:
-            tu = terms.get((m["target_bc"], m["target_aggregate"], m["target"]))
-        else:                                              # unknown owner: by name, if unambiguous
-            tu = by_name[m["target"]][0] if len(by_name[m["target"]]) == 1 else None
-        if tu is None:
-            rep["warnings"].append(f"{where}: target '{m['target']}' unresolved (Enum/DTO ignored, "
-                                   f"or ambiguous name) -> no ddd:refersTo")
+    # The target chosen by `cm` is ignored: it links a simple name to the first declaration
+    # of the file, even when the referencing context declares its own term with that name.
+    for mu, target, bn, an, where in refs:
+        found, candidates = resolve(target, bn, an, declared)
+        if found and found[2]:
+            g.add((mu, D.refersTo, found[2]))
+            continue
+        if found:
+            place = "/".join(x for x in found[:2] if x)
+            reason = f"is {place}/{target}, which is not converted"
+        elif candidates:
+            places = ", ".join(sorted("/".join(x for x in c[:2] if x) for c in candidates))
+            reason = f"is ambiguous (declared in {places})"
         else:
-            g.add((mu, D.refersTo, tu))
+            reason = "is not declared in this file"
+        rep["warnings"].append(f"{where}: target '{target}' {reason} -> no ddd:refersTo")
 
     def relationship(r):
+        teams = team_names.intersection(r.get("participants") or (r["upstream"], r["downstream"]))
+        if teams:
+            raise BuildError(f"relationship involving the team(s) {', '.join(sorted(teams))}: "
+                             f"relationships between teams (ORGANIZATIONAL map) are not supported")
         u = relationship_node(r)
         if r["implementation_technology"]:
             g.add((u, D.implementationTechnology, Literal(r["implementation_technology"])))

@@ -16,7 +16,7 @@ import subprocess
 import sys
 from collections import Counter
 
-from rdflib import Graph, RDF
+from rdflib import Graph, RDF, URIRef
 
 import iri
 
@@ -35,6 +35,29 @@ def expectation(path):
             if m:
                 return m.group(1).strip()
     return None
+
+
+def directives(path, key):
+    """All the values of the `// <key>: value` lines of a test file."""
+    with open(path, encoding="utf-8") as f:
+        matches = (re.match(rf"\s*//\s*{key}:\s*(.*)", line) for line in f)
+        return [m.group(1).strip() for m in matches if m]
+
+
+def reference_diffs(ttl, wanted):
+    """Check the `// EXPECT-REF: <attribute> -> <term | none>` lines (IRIs without the base)."""
+    g = Graph().parse(ttl, format="turtle")
+    diffs = []
+    for line in wanted:
+        source, target = (x.strip() for x in line.split("->"))
+        node = URIRef(iri.BASE + source)
+        if (node, RDF.type, D.Attribute) not in g:
+            diffs.append(f"reference {source}: attribute not found")
+            continue
+        got = [str(o)[len(iri.BASE):] for o in g.objects(node, D.refersTo)]
+        if got != ([] if target == "none" else [target]):
+            diffs.append(f"reference {source}: expected {target}, got {', '.join(got) or 'none'}")
+    return diffs
 
 
 def counts(ttl):
@@ -66,11 +89,15 @@ def run_one(cml, out):
         return "MISMATCH", "conversion failed:\n" + msg
     want = {k: int(v) for k, v in (kv.split("=") for kv in exp.split())}
     stem = os.path.splitext(os.path.basename(cml))[0]
-    got = counts(os.path.join(out, "ttl", stem + ".ttl"))
+    ttl = os.path.join(out, "ttl", stem + ".ttl")
+    got = counts(ttl)
     diffs = [f"{k}: expected {v}, got {got.get(k, 0)}" for k, v in want.items() if got.get(k, 0) != v]
+    diffs += reference_diffs(ttl, directives(cml, "EXPECT-REF"))
     extra = [f"{k}={v} (not announced)" for k, v in got.items()
              if k not in want and v and k not in PREDICATES]
     warns = [l.strip() for l in r.stdout.splitlines() if "WARNING" in l]
+    diffs += [f"warning not found: {w}" for w in directives(cml, "EXPECT-WARNING")
+              if not any(w in line for line in warns)]
     detail = diffs + ([f"classes not announced: {', '.join(extra)}"] if extra else []) + warns
     return ("MISMATCH" if diffs else "OK"), "\n    ".join(detail)
 

@@ -1,0 +1,113 @@
+// Goal: what the converter does not take yet must be REPORTED. An aggregate declared in a Module IS converted.
+// EXPECT: BoundedContext=2 Team=1 ContextMap=1 Aggregate=3 RootEntity=3 Entity=1 Attribute=2 Domain=1 CoreDomain=1 GenericUpstreamDownstreamRelationship=1
+// EXPECT-WARNING: file: use cases / user stories: PlaceAnOrder
+// EXPECT-WARNING: relationship Stock -> Sales: downstreamRights = VETO_RIGHT
+// EXPECT-WARNING: Sales: module Shipping: the grouping is not kept
+// EXPECT-WARNING: Sales/Shipping: objects outside any aggregate: Loose
+// EXPECT-WARNING: Sales/Shipping: services: ModuleService
+// EXPECT-WARNING: Sales: Application layer
+// EXPECT-WARNING: Sales: refines Stock
+// EXPECT-WARNING: Sales: evolution = PRODUCT
+// EXPECT-WARNING: Sales/Orders: services: OrderService
+// EXPECT-WARNING: Sales/Orders: links to use cases / user stories: PlaceAnOrder
+// EXPECT-WARNING: Sales/Orders/Order: documentation comment
+// EXPECT-WARNING: Sales/Orders/Order: operations: confirm
+// EXPECT-WARNING: Sales/Orders/Order: repository OrderRepository
+// EXPECT-WARNING: Sales/Orders/Order: key marker on: number
+// EXPECT-WARNING: Sales/Orders/OrderState: Enum, Trait, DTO or other object
+// EXPECT-WARNING: Stock: services: StockService
+// EXPECT-WARNING: Stock/Items/Spare: extends Item
+// EXPECT-WARNING: StockTeam: realizes Stock
+// EXPECT-WARNING: domain Retail: domainVisionStatement
+// EXPECT-WARNING: subdomain Selling: domainVisionStatement
+// EXPECT-WARNING: subdomain Selling: entities: Concept
+// EXPECT-WARNING: subdomain Selling: supports: PlaceAnOrder
+
+ContextMap LossMap {
+	contains Sales
+	contains Stock
+
+	Sales [D]<-[U] Stock {
+		downstreamRights = VETO_RIGHT
+	}
+}
+
+UseCase PlaceAnOrder
+
+BoundedContext Sales refines Stock {
+	evolution = PRODUCT
+
+	Application {
+		Service SalesService {
+			void run(String label);
+		}
+	}
+
+	Module Shipping {
+		Aggregate Parcels {
+			Entity Parcel {
+				aggregateRoot
+				String label
+			}
+		}
+		Entity Loose {
+			String label
+		}
+		Service ModuleService {
+			void ping();
+		}
+	}
+
+	Aggregate Orders {
+		useCases = PlaceAnOrder
+
+		Service OrderService {
+			void cancel(String label);
+		}
+
+		"An order placed by a client."
+		Entity Order {
+			aggregateRoot
+			String number key
+			def void confirm();
+			Repository OrderRepository {
+				void save();
+			}
+		}
+
+		enum OrderState {
+			OPEN, CLOSED
+		}
+	}
+}
+
+BoundedContext Stock {
+	Service StockService {
+		void count();
+	}
+
+	Aggregate Items {
+		Entity Item {
+			aggregateRoot
+		}
+		Entity Spare extends @Item
+		{
+		}
+	}
+}
+
+BoundedContext StockTeam realizes Stock {
+	type = TEAM
+}
+
+Domain Retail {
+	domainVisionStatement = "Sells goods."
+
+	Subdomain Selling supports PlaceAnOrder {
+		type = CORE_DOMAIN
+		domainVisionStatement = "Takes the orders."
+		Entity Concept {
+			String label
+		}
+	}
+}

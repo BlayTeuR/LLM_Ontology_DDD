@@ -1,0 +1,18 @@
+// Goal (NEGATIVE): a SYMMETRIC relationship between teams is refused too.
+// EXPECT: ERROR relationships between teams
+
+ContextMap TeamMap {
+	type = ORGANIZATIONAL
+	contains SalesTeam
+	contains StockTeam
+
+	SalesTeam [P]<->[P] StockTeam
+}
+
+BoundedContext SalesTeam {
+	type = TEAM
+}
+
+BoundedContext StockTeam {
+	type = TEAM
+}

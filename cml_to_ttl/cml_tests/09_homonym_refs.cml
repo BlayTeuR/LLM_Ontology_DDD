@@ -1,0 +1,57 @@
+// Goal: homonym terms. `cm` links a reference by simple name to the FIRST declaration of the file, so the
+// converter resolves it itself: same aggregate, then same context, then the only declaration of the file.
+// EXPECT: BoundedContext=3 Aggregate=4 RootEntity=4 Entity=3 Attribute=9 refersTo=4
+// EXPECT-REF: bc/HumanResources/Hiring/Employee/contract -> bc/HumanResources/Hiring/Contract
+// EXPECT-REF: bc/Insurance/Claims/Claim/contract -> bc/Insurance/Policies/Contract
+// EXPECT-REF: bc/Insurance/Policies/Policy/contract -> bc/Insurance/Policies/Contract
+// EXPECT-REF: bc/Insurance/Policies/Policy/status -> none
+// EXPECT-REF: bc/Billing/Invoices/Invoice/contract -> none
+// EXPECT-REF: bc/Billing/Invoices/Invoice/policy -> bc/Insurance/Policies/Policy
+
+BoundedContext HumanResources {
+	Aggregate Hiring {
+		Entity Employee {
+			aggregateRoot
+			- Contract contract
+		}
+		Entity Contract {
+			BigDecimal salary
+		}
+		Entity PolicyStatus {
+			String label
+		}
+	}
+}
+
+BoundedContext Insurance {
+	Aggregate Policies {
+		Entity Contract {
+			aggregateRoot
+			BigDecimal premium
+		}
+		Entity Policy {
+			- Contract contract
+			- PolicyStatus status
+		}
+		enum PolicyStatus {
+			OPEN, CLOSED
+		}
+	}
+
+	Aggregate Claims {
+		Entity Claim {
+			aggregateRoot
+			- Contract contract
+		}
+	}
+}
+
+BoundedContext Billing {
+	Aggregate Invoices {
+		Entity Invoice {
+			aggregateRoot
+			- Contract contract
+			- Policy policy
+		}
+	}
+}
