@@ -1,0 +1,69 @@
+ContextMap CustomerContextMap {
+	contains CustomerManagementContext
+	contains CustomerSelfServiceContext
+	contains SupportContext
+	contains AccountingContext
+
+	CustomerSelfServiceContext [D,C]<-[U,S] CustomerManagementContext : Customer_Frontend_Backend_Relationship {
+		exposedAggregates = Customers
+	}
+}
+
+BoundedContext CustomerManagementContext {
+	Aggregate Customers {
+		Entity Customer {
+			aggregateRoot
+			String firstname
+			String lastname
+			Date birthDate
+		}
+		Entity Address {
+			String street
+			String city
+		}
+		Entity Account {
+			String username
+			String passwordHash
+		}
+	}
+	Aggregate CreditRatings {
+		Entity CreditScore {
+			aggregateRoot
+			int score
+			Date assessedOn
+		}
+	}
+}
+
+BoundedContext CustomerSelfServiceContext {
+	Aggregate CustomerFrontend {
+		Entity CustomerAddressChange {
+			aggregateRoot
+			- Address changedAddress
+		}
+		Entity CustomerDashboard {
+			- CreditScore displayedScore
+		}
+	}
+}
+
+BoundedContext SupportContext {
+	Aggregate Clients {
+		Entity Client {
+			aggregateRoot
+			String firstname
+			String lastname
+			Date birthDate
+		}
+	}
+}
+
+BoundedContext AccountingContext {
+	Aggregate Ledger {
+		Entity Account {
+			aggregateRoot
+			int ledgerNumber
+			BigDecimal balance
+		}
+	}
+}

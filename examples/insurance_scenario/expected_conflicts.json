@@ -1,0 +1,33 @@
+{
+  "scenario": "insurance_demo v1 -> v2",
+  "v1": "no conflict expected (control)",
+  "v2": [
+    {
+      "type": "homonym",
+      "involves": [
+        "PolicyManagementContext/Contracts/Contract",
+        "HumanResourcesContext/Employees/Contract"
+      ],
+      "why": "same term, different concepts: insurance contract (customer, products) vs employment contract (employee, salary, start date); no relationship between the two contexts"
+    },
+    {
+      "type": "synonym",
+      "involves": [
+        "CustomerManagementContext/Customers/Customer",
+        "ClaimsContext/PolicyHolders/PolicyHolder"
+      ],
+      "why": "different terms, same concept: both describe the insured person (first name, last name, street, city); no relationship between the two contexts"
+    },
+    {
+      "type": "relation",
+      "involves": [
+        "BillingContext/Invoices/Invoice",
+        "PolicyManagementContext/Contracts/Policy"
+      ],
+      "why": "the relationship BillingContext <- PolicyManagementContext exposes only the aggregate Products, but Invoice refers to Policy (aggregate Contracts), which the upstream context does not expose"
+    }
+  ],
+  "not_a_conflict": [
+    "PolicyManagementContext uses Customer: declared by a Context Map relationship exposing the aggregate Customers"
+  ]
+}

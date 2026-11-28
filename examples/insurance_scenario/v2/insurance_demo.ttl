@@ -1,0 +1,432 @@
+@prefix ddd: <https://example.org/ddd-metamodel#> .
+
+<https://example.org/kg/insurance/map/InsuranceDemoContextMap> a ddd:ContextMap ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "InsuranceDemoContextMap" ;
+    ddd:showsRelationship <https://example.org/kg/insurance/rel/CustomerManagementContext--PolicyManagementContext>,
+        <https://example.org/kg/insurance/rel/PolicyManagementContext--BillingContext> ;
+    ddd:showsRelevantContext <https://example.org/kg/insurance/bc/BillingContext>,
+        <https://example.org/kg/insurance/bc/ClaimsContext>,
+        <https://example.org/kg/insurance/bc/CustomerManagementContext>,
+        <https://example.org/kg/insurance/bc/HumanResourcesContext>,
+        <https://example.org/kg/insurance/bc/PolicyManagementContext> ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/BillingContext/Invoices> a ddd:Aggregate ;
+    ddd:containsEntity <https://example.org/kg/insurance/bc/BillingContext/Invoices/Invoice> ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "Invoices" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/BillingContext/Invoices/Invoice> a ddd:RootEntity ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/BillingContext/Invoices/Invoice/amount>,
+        <https://example.org/kg/insurance/bc/BillingContext/Invoices/Invoice/invoiceNr>,
+        <https://example.org/kg/insurance/bc/BillingContext/Invoices/Invoice/policy> ;
+    ddd:name "Invoice" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/BillingContext/Invoices/Invoice/amount> a ddd:Attribute ;
+    ddd:attributeType "BigDecimal" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "amount" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/BillingContext/Invoices/Invoice/invoiceNr> a ddd:Attribute ;
+    ddd:attributeType "int" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "invoiceNr" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/BillingContext/Invoices/Invoice/policy> a ddd:Attribute ;
+    ddd:attributeType "Policy" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "policy" ;
+    ddd:refersTo <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Policy> ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext> a ddd:BoundedContext ;
+    ddd:bcType "FEATURE" ;
+    ddd:domainVisionStatement "This bounded context handles the claims declared by the insured persons." ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAggregate <https://example.org/kg/insurance/bc/ClaimsContext/Claims>,
+        <https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders> ;
+    ddd:name "ClaimsContext" ;
+    ddd:responsibility "Claims, Policyholders" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/Claims> a ddd:Aggregate ;
+    ddd:containsEntity <https://example.org/kg/insurance/bc/ClaimsContext/Claims/Claim> ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "Claims" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/Claims/Claim> a ddd:RootEntity ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/ClaimsContext/Claims/Claim/claimNr>,
+        <https://example.org/kg/insurance/bc/ClaimsContext/Claims/Claim/holder>,
+        <https://example.org/kg/insurance/bc/ClaimsContext/Claims/Claim/summary> ;
+    ddd:name "Claim" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/Claims/Claim/claimNr> a ddd:Attribute ;
+    ddd:attributeType "int" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "claimNr" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/Claims/Claim/holder> a ddd:Attribute ;
+    ddd:attributeType "PolicyHolder" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "holder" ;
+    ddd:refersTo <https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder> ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/Claims/Claim/summary> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "summary" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders> a ddd:Aggregate ;
+    ddd:containsEntity <https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder> ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "PolicyHolders" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder/city> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "city" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder/firstname> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "firstname" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder/lastname> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "lastname" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder/street> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "street" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Address/city> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "city" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Address/street> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "street" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Customer/addresses> a ddd:Attribute ;
+    ddd:attributeType "Address" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "addresses" ;
+    ddd:refersTo <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Address> ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Customer/firstname> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "firstname" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Customer/lastname> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "lastname" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/HumanResourcesContext> a ddd:BoundedContext ;
+    ddd:bcType "FEATURE" ;
+    ddd:domainVisionStatement "This bounded context manages the employees of the insurance company and their employment contracts." ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAggregate <https://example.org/kg/insurance/bc/HumanResourcesContext/Employees> ;
+    ddd:name "HumanResourcesContext" ;
+    ddd:responsibility "Employees, Employment contracts" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/HumanResourcesContext/Employees> a ddd:Aggregate ;
+    ddd:containsEntity <https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Contract>,
+        <https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Employee> ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "Employees" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Contract> a ddd:Entity ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Contract/employee>,
+        <https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Contract/salary>,
+        <https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Contract/startDate> ;
+    ddd:name "Contract" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Contract/employee> a ddd:Attribute ;
+    ddd:attributeType "Employee" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "employee" ;
+    ddd:refersTo <https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Employee> ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Contract/salary> a ddd:Attribute ;
+    ddd:attributeType "BigDecimal" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "salary" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Contract/startDate> a ddd:Attribute ;
+    ddd:attributeType "Date" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "startDate" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Employee/department> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "department" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Employee/employeeNumber> a ddd:Attribute ;
+    ddd:attributeType "int" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "employeeNumber" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts> a ddd:Aggregate ;
+    ddd:containsEntity <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Contract>,
+        <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Policy> ;
+    ddd:containsValueObject <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/ContractId> ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "Contracts" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Contract/client> a ddd:Attribute ;
+    ddd:attributeType "Customer" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "client" ;
+    ddd:refersTo <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Customer> ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Contract/identifier> a ddd:Attribute ;
+    ddd:attributeType "ContractId" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "identifier" ;
+    ddd:refersTo <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/ContractId> ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Contract/products> a ddd:Attribute ;
+    ddd:attributeType "Product" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "products" ;
+    ddd:refersTo <https://example.org/kg/insurance/bc/PolicyManagementContext/Products/Product> ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/ContractId/contractId> a ddd:Attribute ;
+    ddd:attributeType "int" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "contractId" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Policy/contract> a ddd:Attribute ;
+    ddd:attributeType "Contract" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "contract" ;
+    ddd:refersTo <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Contract> ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Policy/policyNr> a ddd:Attribute ;
+    ddd:attributeType "int" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "policyNr" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Policy/price> a ddd:Attribute ;
+    ddd:attributeType "BigDecimal" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "price" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Products/Product/identifier> a ddd:Attribute ;
+    ddd:attributeType "ProductId" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "identifier" ;
+    ddd:refersTo <https://example.org/kg/insurance/bc/PolicyManagementContext/Products/ProductId> ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Products/Product/productName> a ddd:Attribute ;
+    ddd:attributeType "String" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "productName" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Products/ProductId/productId> a ddd:Attribute ;
+    ddd:attributeType "int" ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "productId" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/rel/CustomerManagementContext--PolicyManagementContext> a ddd:GenericUpstreamDownstreamRelationship ;
+    ddd:downstream <https://example.org/kg/insurance/bc/PolicyManagementContext> ;
+    ddd:exposesAggregate <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers> ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasDownstreamRole <https://example.org/kg/insurance/rel/CustomerManagementContext--PolicyManagementContext/CF> ;
+    ddd:hasUpstreamRole <https://example.org/kg/insurance/rel/CustomerManagementContext--PolicyManagementContext/OHS>,
+        <https://example.org/kg/insurance/rel/CustomerManagementContext--PolicyManagementContext/PL> ;
+    ddd:implementationTechnology "RESTfulHTTP" ;
+    ddd:sourceFile "insurance_demo.cml" ;
+    ddd:upstream <https://example.org/kg/insurance/bc/CustomerManagementContext> .
+
+<https://example.org/kg/insurance/rel/CustomerManagementContext--PolicyManagementContext/CF> a ddd:Conformist ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/rel/CustomerManagementContext--PolicyManagementContext/OHS> a ddd:OpenHostService ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/rel/CustomerManagementContext--PolicyManagementContext/PL> a ddd:PublishedLanguage ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/rel/PolicyManagementContext--BillingContext> a ddd:GenericUpstreamDownstreamRelationship ;
+    ddd:downstream <https://example.org/kg/insurance/bc/BillingContext> ;
+    ddd:exposesAggregate <https://example.org/kg/insurance/bc/PolicyManagementContext/Products> ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasDownstreamRole <https://example.org/kg/insurance/rel/PolicyManagementContext--BillingContext/CF> ;
+    ddd:hasUpstreamRole <https://example.org/kg/insurance/rel/PolicyManagementContext--BillingContext/OHS>,
+        <https://example.org/kg/insurance/rel/PolicyManagementContext--BillingContext/PL> ;
+    ddd:implementationTechnology "RESTfulHTTP" ;
+    ddd:sourceFile "insurance_demo.cml" ;
+    ddd:upstream <https://example.org/kg/insurance/bc/PolicyManagementContext> .
+
+<https://example.org/kg/insurance/rel/PolicyManagementContext--BillingContext/CF> a ddd:Conformist ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/rel/PolicyManagementContext--BillingContext/OHS> a ddd:OpenHostService ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/rel/PolicyManagementContext--BillingContext/PL> a ddd:PublishedLanguage ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/BillingContext> a ddd:BoundedContext ;
+    ddd:bcType "FEATURE" ;
+    ddd:domainVisionStatement "This bounded context issues the invoices of the insurance policies." ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAggregate <https://example.org/kg/insurance/bc/BillingContext/Invoices> ;
+    ddd:name "BillingContext" ;
+    ddd:responsibility "Invoices" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder> a ddd:RootEntity ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder/city>,
+        <https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder/firstname>,
+        <https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder/lastname>,
+        <https://example.org/kg/insurance/bc/ClaimsContext/PolicyHolders/PolicyHolder/street> ;
+    ddd:name "PolicyHolder" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/CustomerManagementContext> a ddd:BoundedContext ;
+    ddd:domainVisionStatement "This bounded context manages the customers of the insurance company and their addresses." ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAggregate <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers> ;
+    ddd:name "CustomerManagementContext" ;
+    ddd:responsibility "Customers, Addresses" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/CustomerManagementContext/Customers> a ddd:Aggregate ;
+    ddd:containsEntity <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Address>,
+        <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Customer> ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "Customers" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Address> a ddd:Entity ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Address/city>,
+        <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Address/street> ;
+    ddd:name "Address" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Customer> a ddd:RootEntity ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Customer/addresses>,
+        <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Customer/firstname>,
+        <https://example.org/kg/insurance/bc/CustomerManagementContext/Customers/Customer/lastname> ;
+    ddd:name "Customer" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Employee> a ddd:RootEntity ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Employee/department>,
+        <https://example.org/kg/insurance/bc/HumanResourcesContext/Employees/Employee/employeeNumber> ;
+    ddd:name "Employee" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Contract> a ddd:RootEntity ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Contract/client>,
+        <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Contract/identifier>,
+        <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Contract/products> ;
+    ddd:name "Contract" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/ContractId> a ddd:ValueObject ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/ContractId/contractId> ;
+    ddd:name "ContractId" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Policy> a ddd:Entity ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Policy/contract>,
+        <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Policy/policyNr>,
+        <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts/Policy/price> ;
+    ddd:name "Policy" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Products> a ddd:Aggregate ;
+    ddd:containsEntity <https://example.org/kg/insurance/bc/PolicyManagementContext/Products/Product> ;
+    ddd:containsValueObject <https://example.org/kg/insurance/bc/PolicyManagementContext/Products/ProductId> ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:name "Products" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Products/Product> a ddd:RootEntity ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/PolicyManagementContext/Products/Product/identifier>,
+        <https://example.org/kg/insurance/bc/PolicyManagementContext/Products/Product/productName> ;
+    ddd:name "Product" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext/Products/ProductId> a ddd:ValueObject ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAttribute <https://example.org/kg/insurance/bc/PolicyManagementContext/Products/ProductId/productId> ;
+    ddd:name "ProductId" ;
+    ddd:sourceFile "insurance_demo.cml" .
+
+<https://example.org/kg/insurance/bc/PolicyManagementContext> a ddd:BoundedContext ;
+    ddd:bcType "FEATURE" ;
+    ddd:domainVisionStatement "This bounded context manages the contracts and policies of the customers." ;
+    ddd:generatedBy "cml-converter" ;
+    ddd:hasAggregate <https://example.org/kg/insurance/bc/PolicyManagementContext/Contracts>,
+        <https://example.org/kg/insurance/bc/PolicyManagementContext/Products> ;
+    ddd:name "PolicyManagementContext" ;
+    ddd:responsibility "Contracts, Policies" ;
+    ddd:sourceFile "insurance_demo.cml" .
+

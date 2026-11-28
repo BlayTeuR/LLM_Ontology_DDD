@@ -1,0 +1,70 @@
+/* Insurance demo, version 1: an extract of the Insurance example (two bounded contexts, one relationship).
+   No semantic conflict: PolicyManagementContext uses Customer, and this dependency is declared in the Context Map. */
+ContextMap InsuranceDemoContextMap {
+	contains CustomerManagementContext
+	contains PolicyManagementContext
+
+	PolicyManagementContext [D,CF]<-[U,OHS,PL] CustomerManagementContext {
+		implementationTechnology = "RESTfulHTTP"
+		exposedAggregates = Customers
+	}
+}
+
+BoundedContext CustomerManagementContext {
+	domainVisionStatement = "This bounded context manages the customers of the insurance company and their addresses."
+	responsibilities = "Customers, Addresses"
+
+	Aggregate Customers {
+		Entity Customer {
+			aggregateRoot
+
+			String firstname
+			String lastname
+			- List<Address> addresses
+		}
+
+		Entity Address {
+			String street
+			String city
+		}
+	}
+}
+
+BoundedContext PolicyManagementContext {
+	type = FEATURE
+	domainVisionStatement = "This bounded context manages the contracts and policies of the customers."
+	responsibilities = "Contracts, Policies"
+
+	Aggregate Products {
+		Entity Product {
+			aggregateRoot
+
+			- ProductId identifier
+			String productName
+		}
+
+		ValueObject ProductId {
+			int productId key
+		}
+	}
+
+	Aggregate Contracts {
+		Entity Contract {
+			aggregateRoot
+
+			- ContractId identifier
+			- Customer client
+			- List<Product> products
+		}
+
+		ValueObject ContractId {
+			int contractId key
+		}
+
+		Entity Policy {
+			int policyNr
+			- Contract contract
+			BigDecimal price
+		}
+	}
+}

@@ -1,0 +1,154 @@
+/* Insurance demo, version 2: version 1 (unchanged) plus three bounded contexts, each introducing ONE semantic conflict.
+   See ../expected_conflicts.json. Same file name as version 1 on purpose: version 2 REPLACES version 1. */
+ContextMap InsuranceDemoContextMap {
+	contains CustomerManagementContext
+	contains PolicyManagementContext
+	contains HumanResourcesContext
+	contains ClaimsContext
+	contains BillingContext
+
+	PolicyManagementContext [D,CF]<-[U,OHS,PL] CustomerManagementContext {
+		implementationTechnology = "RESTfulHTTP"
+		exposedAggregates = Customers
+	}
+
+	/* The relationship is declared, but it only exposes the aggregate Products (see CONFLICT 3 in BillingContext). */
+	BillingContext [D,CF]<-[U,OHS,PL] PolicyManagementContext {
+		implementationTechnology = "RESTfulHTTP"
+		exposedAggregates = Products
+	}
+}
+
+/* ---------- Version 1, unchanged ---------- */
+
+BoundedContext CustomerManagementContext {
+	domainVisionStatement = "This bounded context manages the customers of the insurance company and their addresses."
+	responsibilities = "Customers, Addresses"
+
+	Aggregate Customers {
+		Entity Customer {
+			aggregateRoot
+
+			String firstname
+			String lastname
+			- List<Address> addresses
+		}
+
+		Entity Address {
+			String street
+			String city
+		}
+	}
+}
+
+BoundedContext PolicyManagementContext {
+	type = FEATURE
+	domainVisionStatement = "This bounded context manages the contracts and policies of the customers."
+	responsibilities = "Contracts, Policies"
+
+	Aggregate Products {
+		Entity Product {
+			aggregateRoot
+
+			- ProductId identifier
+			String productName
+		}
+
+		ValueObject ProductId {
+			int productId key
+		}
+	}
+
+	Aggregate Contracts {
+		Entity Contract {
+			aggregateRoot
+
+			- ContractId identifier
+			- Customer client
+			- List<Product> products
+		}
+
+		ValueObject ContractId {
+			int contractId key
+		}
+
+		Entity Policy {
+			int policyNr
+			- Contract contract
+			BigDecimal price
+		}
+	}
+}
+
+/* ---------- Added in version 2 ---------- */
+
+/* CONFLICT 1 (homonym): "Contract" here is an employment contract (employee, salary, start date).
+   In PolicyManagementContext, "Contract" is an insurance contract (customer, products). Same term, different concepts,
+   and no relationship between the two contexts documents the difference. */
+BoundedContext HumanResourcesContext {
+	type = FEATURE
+	domainVisionStatement = "This bounded context manages the employees of the insurance company and their employment contracts."
+	responsibilities = "Employees, Employment contracts"
+
+	Aggregate Employees {
+		Entity Employee {
+			aggregateRoot
+
+			int employeeNumber
+			String department
+		}
+
+		Entity Contract {
+			Date startDate
+			BigDecimal salary
+			- Employee employee
+		}
+	}
+}
+
+/* CONFLICT 2 (synonym): "PolicyHolder" designates the same concept as "Customer" in CustomerManagementContext
+   (first name, last name, street, city). Different terms, same concept, and nothing links the two contexts. */
+BoundedContext ClaimsContext {
+	type = FEATURE
+	domainVisionStatement = "This bounded context handles the claims declared by the insured persons."
+	responsibilities = "Claims, Policyholders"
+
+	Aggregate PolicyHolders {
+		Entity PolicyHolder {
+			aggregateRoot
+
+			String firstname
+			String lastname
+			String street
+			String city
+		}
+	}
+
+	Aggregate Claims {
+		Entity Claim {
+			aggregateRoot
+
+			int claimNr
+			String summary
+			- PolicyHolder holder
+		}
+	}
+}
+
+/* CONFLICT 3 (relation): BillingContext is downstream of PolicyManagementContext, which exposes only the aggregate Products.
+   But Invoice refers to Policy, which belongs to the aggregate Contracts, NOT exposed by the upstream context. */
+BoundedContext BillingContext {
+	type = FEATURE
+	domainVisionStatement = "This bounded context issues the invoices of the insurance policies."
+	responsibilities = "Invoices"
+
+	Aggregate Invoices {
+		Entity Invoice {
+			aggregateRoot
+
+			int invoiceNr
+			BigDecimal amount
+			- Policy policy
+		}
+	}
+}

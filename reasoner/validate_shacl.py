@@ -6,6 +6,8 @@ import sys
 from pyshacl import validate
 from rdflib import Graph, Namespace, URIRef
 
+from kg_view import build_view, read
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TBOX = [os.path.join(ROOT, "metamodel", "ddd-metamodel.ttl"),
@@ -20,7 +22,7 @@ def load(paths):
     """Merge several Turtle files into one graph."""
     g = Graph()
     for path in paths:
-        g.parse(path, format="turtle")
+        g += read(path)
     return g
 
 
@@ -47,19 +49,28 @@ def main():
                     help="metamodel files (default: ddd-metamodel.ttl and ddd-conflict.ttl)")
     ap.add_argument("--shapes", nargs="+", default=SHAPES,
                     help="SHACL shapes (default: shapes.ttl and shapes-conflict.ttl)")
+    ap.add_argument("--existing", nargs="+", metavar="TTL",
+                    help="validated artifacts of the KG (files, patterns or folders): the check runs on the KG "
+                         "without the source files replaced by the new artifact, plus the new artifact")
     args = ap.parse_args()
 
-    data = Graph().parse(args.abox, format="turtle")
-    shapes = load(args.shapes)
-    tbox = load(args.tbox)
+    try:
+        data, replaced, dropped = build_view(args.abox, args.existing)
+        shapes = load(args.shapes)
+        tbox = load(args.tbox)
+    except Exception as e:             # an unreadable file must not look like a NON-CONFORMING artifact (exit 1)
+        print(f"Error: cannot read the files: {e}", file=sys.stderr)
+        sys.exit(2)
+    note = (f" | KG view: {dropped} triples of the replaced source(s) dropped ({', '.join(sorted(replaced)) or 'none'})"
+            if args.existing else "")
 
     conforms, report, _ = validate(data, shacl_graph=shapes, ont_graph=tbox, inference="none")
     if conforms:
-        print(f"CONFORMS | triples: {len(data)}")
+        print(f"CONFORMS | triples: {len(data)}{note}")
         sys.exit(0)
 
     found = violations(report)
-    print(f"NON-CONFORMING | {len(found)} violation(s)")
+    print(f"NON-CONFORMING | {len(found)} violation(s){note}")
     for focus, message in found:
         print(f"  - {focus}: {message}")
     sys.exit(1)
